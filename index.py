@@ -12,7 +12,7 @@ app = Flask(__name__)
 CORS(app)   
 frontend_url = os.getenv('FRONTEND_END_URL')
 CORS(app, resources={
-    r"/recommended": {"origins": [frontend_url,"http://localhost:5173"]}
+    r"/recommended": {"origins": [frontend_url, "https://blog-frontend-teal-ten.vercel.app", "http://localhost:5173"]}
 })
 
 @app.route("/")
