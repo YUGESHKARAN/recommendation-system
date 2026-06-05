@@ -9,7 +9,7 @@ Recommendations are dynamically generated based on MongoDB data, ensuring that a
 ---
 
 ## Network Screen (Tech-Community-App)
-![Tech-Comm-App-Network-Recommendation](/assets/tech-comm-network.png)
+![Tech-Comm-App-Network-Recommendation](/assets/bytesbase_network.png)
 
 ---
 
