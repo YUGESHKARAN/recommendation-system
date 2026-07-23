@@ -24,13 +24,13 @@ def enrich_recommendations(current_email, tenant_id, recommended_emails):
 
     current_author = authors_collection.find_one(
         {"email": current_email, "tenantId": tenant_id},
-        {"_id": 1, "followers": 1}
+        {"_id": 1, "following": 1}
     )
     if not current_author:
         return []
 
     current_author_id = current_author["_id"]
-    my_followers = set(current_author.get("followers", []))
+    my_following = set(current_author.get("following", []))
 
     candidates = list(authors_collection.find(
         {"email": {"$in": recommended_emails}, "tenantId": tenant_id},
@@ -79,7 +79,9 @@ def enrich_recommendations(current_email, tenant_id, recommended_emails):
             (m for m in memberships if str(m["communityId"]) in my_community_ids),
             None
         )
-        mutual_count = len(set(c.get("followers", [])) & my_followers)
+        # mutual_count = len(set(c.get("following", [])) & my_following)
+        # people I follow who also follow the candidate
+        mutual_count = len(my_following & set(c.get("followers", [])))
 
         reason = None
         if shared_coordinated:
@@ -93,7 +95,7 @@ def enrich_recommendations(current_email, tenant_id, recommended_emails):
                 "community": community_name_map.get(str(shared_any["communityId"])),
             }
         elif mutual_count > 0:
-            reason = {"type": "mutualFollowers", "count": mutual_count}
+            reason = {"type": "mutualFollowing", "count": mutual_count}
 
         enriched.append({
             "authorname": c.get("authorname"),
@@ -107,5 +109,7 @@ def enrich_recommendations(current_email, tenant_id, recommended_emails):
             ],
             "reason": reason,
         })
-
+        # print(f"[mutual] {c.get('authorname')} | my_following={len(my_following)} | candidate_followers={len(c.get('followers', []))} | mutual={mutual_count}")
+       
+    
     return serialize(enriched)
